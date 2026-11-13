@@ -1,58 +1,227 @@
-import {useState} from 'react';
-import {Link} from 'react-router-dom';
-import {ArrowUpRight,ArrowRight,Check,Plus,Search} from 'lucide-react';
-import {SnippetDemo} from './ServiceDemos';
-import {Breadcrumbs} from './StructurePages';
-import {categories,serviceItems} from './serviceArchitecture';
-import {SearchResultStory,ContextCTA} from './VNextShared';
-import type {Open} from './ui';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, Plus, Search } from 'lucide-react';
+import { SnippetDemo } from './ServiceDemos';
+import { Breadcrumbs } from './StructurePages';
+import { categories, serviceItems } from './serviceArchitecture';
+import { SearchResultStory, ContextCTA } from './VNextShared';
+import type { Open } from './ui';
 
-const problems=[
- {name:'Сайт есть. Из поиска почти не приходят.',intro:'Начну с причин, а не с обещания позиций.',points:['Проверю доступность страниц и индексацию.','Сопоставлю структуру сайта с задачами покупателей.','Соберу приоритеты для дальнейшей работы.']},
- {name:'Позиции остановились.',intro:'Посмотрю на запрос, страницу и изменения вместе.',points:['Проверю содержание и мета-теги приоритетных страниц.','Разберу технические ограничения и внутренние ссылки.','Отделю динамику позиций от изменений в визитах.']},
- {name:'Новый сайт. Нужна поисковая основа.',intro:'Заложу поисковую логику до публикации.',points:['Согласую структуру и назначение страниц.','Подготовлю требования к содержанию и метаданным.','Проверю техническую доступность после запуска.']},
+const problems = [
+  {
+    name: 'Из поиска почти не приходят',
+    action: 'Проверю, какие страницы есть в поиске',
+    description: 'Проверю индексацию и сопоставлю структуру сайта с тем, что ищут покупатели. По итогам определю, что стоит исправить в первую очередь.',
+  },
+  {
+    name: 'Позиции перестали расти',
+    action: 'Разберу запросы и страницы, которые по ним показываются',
+    description: 'Проверю содержание, мета-теги, внутренние ссылки и технические ограничения. Сравню динамику позиций с поисковыми визитами.',
+  },
+  {
+    name: 'Готовлю к запуску новый сайт',
+    action: 'Подготовлю сайт к поиску до запуска',
+    description: 'Согласую назначение страниц, требования к содержанию и мета-тегам. После запуска проверю, доступны ли страницы поиску.',
+  },
 ];
-const workflow=[
- ['Аудит','Понимаю исходную ситуацию.','Список проблем с приоритетами','Техническая проверка, доступные данные и страницы, с которых стоит начать.'],
- ['Структура','У каждой страницы — своя задача.','Карта страниц и поисковых задач','Семантика и группировка запросов помогают определить, какие страницы создавать и какие объединять.'],
- ['Содержание','Ответ на запрос важнее повторения слов.','Рекомендации и изменения страниц','Тексты, заголовки, мета-теги и внутренние переходы — в контексте конкретной страницы.'],
- ['Техника','Поиску нужно видеть сайт.','Проверенные технические изменения','Индексация, доступность, дубли, ссылки и ограничения платформы — в пределах согласованного объёма.'],
- ['Измерение','Смотрю, что изменилось.','Отчёт с источниками и периодами','Topvisor — позиции запросов. Метрика — поисковые визиты. Заявки и продажи учитываются отдельно, если настроены и доступны.'],
+
+const workflow = [
+  ['Аудит', 'Список проблем с приоритетами', 'Проверяю сайт и доступные данные. Выделяю ошибки и страницы, с которых стоит начать.'],
+  ['Структура', 'Карта страниц и запросов', 'Группирую запросы, чтобы определить, какие страницы создавать и какие объединять.'],
+  ['Содержание', 'Рекомендации и изменения страниц', 'Уточняю тексты, заголовки, мета-теги и внутренние ссылки для каждой задачи.'],
+  ['Техника', 'Проверенные технические изменения', 'Работаю с индексацией, доступностью страниц, дублями и ограничениями платформы.'],
+  ['Измерение', 'Отчёт с источниками и периодами', 'В Topvisor проверяю позиции запросов, в Метрике — поисковые визиты. Заявки и продажи учитываю отдельно при наличии данных.'],
 ] as const;
-const faq=[
- ['Можно начать с одной страницы?','Да. Аудит, мета-теги, содержание, технические задачи и дооптимизация отдельных страниц доступны отдельно. Сначала уточню задачу и доступы.'],
- ['Когда будет результат?','Срок зависит от состояния сайта, конкуренции и состава изменений. До начала работы согласую этапы и способ проверки; гарантированных сроков выхода в ТОП нет.'],
- ['От чего зависит стоимость?','От исходного состояния, объёма страниц, платформы, необходимого исследования и сложности внедрения. Оценку обсуждаю после знакомства с задачей, без выдуманного универсального тарифа.'],
- ['Что будет в отчёте?','Выполненные изменения, позиции по согласованным запросам и поисковые визиты с источниками и периодами. Рост визитов не выдаю за рост заявок или продаж.'],
+
+const formats = [
+  ['Разовая задача', 'Например, аудит сайта или доработка выбранных страниц. Согласуем объём и результат.'],
+  ['Работа по этапам', 'От исследования до внедрения. Согласуем приоритеты и проверим изменения на каждом этапе.'],
+  ['Сопровождение', 'Слежу за позициями и визитами, планирую доработки и отчитываюсь о выполненных изменениях.'],
 ] as const;
-const seo=categories.find(c=>c.id==='seo')!;
-const inventory=serviceItems.filter(s=>s.category==='seo');
-const groups=[...new Set(inventory.map(s=>s.group))];
 
-export default function SEOPage({open}:{open:Open}){
- const[problem,setProblem]=useState(0);const[stage,setStage]=useState(0);
- const[group,setGroup]=useState(groups[0]);const[selected,setSelected]=useState(inventory[0].id);
- return <article className="v-next seo-next"><div className="container"><Breadcrumbs label="SEO-продвижение" parent/><header className="seo-signature"><div className="seo-offer"><h1>SEO.<br/>Сначала —<br/><span>суть.</span></h1><p>Помогаю сайту отвечать на поисковые задачи: от структуры и технической основы до содержания страниц и контроля изменений.</p><button className="vn-button" onClick={()=>open({kind:'contact',value:seo.name})}>Обсудить ваш сайт<ArrowUpRight size={20}/></button><a className="vn-link" href="#seo-results">Посмотреть результаты<ArrowDownIcon/></a><div className="seo-offer-note"><Search size={20}/><p>Органический поиск Яндекса и Google.<br/>Работаю лично, без рекламных кампаний.</p></div></div><div className="seo-hero-tool"><div className="tool-heading"><span>Как страница встречает человека в поиске</span><span>Попробуйте изменить</span></div><SnippetDemo/></div></header>
+const faq = [
+  ['Можно начать с одной страницы?', 'Да. Отдельно можно заказать техническую проверку, доработку содержания и мета-тегов или оптимизацию страницы. Для начала пришлите её адрес и опишите задачу.'],
+  ['Когда будет результат?', 'Срок зависит от состояния сайта, конкуренции и состава изменений. До начала согласуем этапы и способ проверки. Срок выхода в топ гарантировать нельзя.'],
+  ['От чего зависит стоимость?', 'От состояния сайта, числа страниц, платформы, объёма исследования и сложности внедрения. Стоимость и условия оплаты согласуем после оценки задачи.'],
+  ['Что будет в отчёте?', 'Список выполненных изменений, позиции согласованных запросов и поисковые визиты с указанием источников и периодов. Заявки и продажи учитываются отдельно.'],
+] as const;
 
- <section className="vn-section seo-problems"><div className="editorial-heading"><h2>Узнаёте<br/><span>свою ситуацию?</span></h2><p>Объём работы начинается<br/>с конкретной проблемы.</p></div><div className="problem-layout"><div className="problem-picker" role="group" aria-label="Исходная ситуация">{problems.map((p,i)=><button key={p.name} aria-pressed={problem===i} onClick={()=>setProblem(i)}>{p.name}<ArrowUpRight size={22}/></button>)}</div><div className="problem-response" aria-live="polite"><h3>{problems[problem].intro}</h3><ul>{problems[problem].points.map(p=><li key={p}><Check size={18}/>{p}</li>)}</ul><button className="vn-link" onClick={()=>open({kind:'contact',value:`SEO: ${problems[problem].name}`})}>Разобрать мою ситуацию<ArrowRight size={18}/></button></div></div></section>
+const seo = categories.find(category => category.id === 'seo')!;
+const inventory = serviceItems.filter(item => item.category === 'seo');
+const groups = [...new Set(inventory.map(item => item.group))].map(name => ({
+  name,
+  tasks: inventory.filter(item => item.group === name),
+}));
 
- <section className="vn-section seo-evidence" id="seo-results"><div className="editorial-heading"><h2>Результат,<br/><span>у которого есть источник.</span></h2><Link className="vn-link" to="/cases/?filter=seo">Другие SEO-кейсы<ArrowUpRight size={18}/></Link></div><SearchResultStory open={open}/><div className="metric-distinction"><span>Позиции<small>место запроса в выдаче</small></span><ArrowRight size={20}/><span>Визиты<small>посещения из поиска</small></span><ArrowRight size={20}/><span>Заявки<small>отдельная цель аналитики</small></span><ArrowRight size={20}/><span>Продажи<small>данные бизнеса</small></span></div><p className="vn-fine">Эти показатели связаны, но не взаимозаменяемы. На результат влияют состояние сайта, спрос и изменения поисковых систем.</p></section></div>
+export default function SEOPage({ open }: { open: Open }) {
+  const [problem, setProblem] = useState(0);
+  const [stage, setStage] = useState(0);
+  const [group, setGroup] = useState(0);
+  const [selected, setSelected] = useState(groups[0].tasks[0].id);
+  const currentProblem = problems[problem];
 
- <section className="seo-workflow paper-surface"><div className="container"><div className="editorial-heading"><h2>Не одно действие.<br/><span>Связанная работа.</span></h2><p>Что меняется на сайте<br/>и что остаётся у вас.</p></div><ol className="workflow-track">{workflow.map(([name,copy],i)=><li key={name}><button aria-pressed={stage===i} aria-controls="seo-workflow-output" onClick={()=>setStage(i)}><span>{i+1}</span><strong>{name}</strong><p>{copy}</p><ArrowRight size={21}/></button></li>)}</ol><div className="workflow-output" id="seo-workflow-output" aria-live="polite"><div><h3>{workflow[stage][2]}</h3><p className="seo-stage-caption">Результат этапа «{workflow[stage][0]}»</p></div><p>{workflow[stage][3]}</p></div></div></section>
+  return (
+    <article className="v-next seo-next">
+      <div className="container">
+        <Breadcrumbs label="SEO-продвижение" parent />
+        <header className="seo-signature">
+          <div className="seo-offer">
+            <h1>SEO.<br />Сначала —<br /><span>суть.</span></h1>
+            <p>Улучшаю структуру, содержание и техническую основу сайта, чтобы нужные страницы находили в Яндексе и Google.</p>
+            <button className="vn-button" onClick={() => open({ kind: 'contact', value: seo.name })}>
+              Обсудить ваш сайт<ArrowUpRight size={20} aria-hidden="true" />
+            </button>
+            <a className="vn-link" href="#seo-results">
+              Посмотреть результаты<ArrowDown size={18} aria-hidden="true" />
+            </a>
+            <div className="seo-offer-note">
+              <Search size={20} aria-hidden="true" />
+              <p>Работаю лично. Только органический поиск, без рекламы.</p>
+            </div>
+          </div>
+          <div className="seo-hero-tool">
+            <div className="tool-heading">
+              <span>Как страница выглядит в поиске</span><span>Попробуйте изменить</span>
+            </div>
+            <SnippetDemo />
+          </div>
+        </header>
 
- <div className="container"><section className="vn-section seo-scope"><div className="editorial-heading"><h2>Подключусь там,<br/><span>где нужен результат.</span></h2><p>Все 16 задач — в четырёх направлениях.<br/>Можно выбрать одну или связать несколько.</p></div>
- <div className="seo-group-picker" role="group" aria-label="Направления SEO-работ">{groups.map((g,index)=>{const count=inventory.filter(i=>i.group===g).length;return <button key={g} aria-pressed={group===g} aria-controls={`seo-group-${index}`} onClick={()=>{setGroup(g);setSelected(inventory.find(i=>i.group===g)!.id);}}><span>{g}</span><small>{count} {count===5?'задач':'задачи'}</small><ArrowRight size={18} aria-hidden="true"/></button>;})}</div>
- {groups.map((g,index)=><div key={g} id={`seo-group-${index}`} className="seo-group-panel" hidden={group!==g}>
-  <div className="seo-task-picker" role="group" aria-label={`Задачи: ${g}`}>{inventory.filter(i=>i.group===g).map(i=><button key={i.id} aria-pressed={selected===i.id} aria-controls={`seo-task-${i.id}`} onClick={()=>setSelected(i.id)}>{i.name}<ArrowUpRight size={18} aria-hidden="true"/></button>)}</div>
-  <div className="seo-task-output" aria-live="polite">{inventory.filter(i=>i.group===g).map(i=><div key={i.id} id={`seo-task-${i.id}`} hidden={selected!==i.id}><h3>{i.name}</h3><p className="seo-task-description">{i.shortDescription}</p><p className="seo-task-conditions">{i.capabilities[1]}</p><button className="vn-link" onClick={()=>open({kind:'contact',value:i.name})}>Обсудить эту задачу<ArrowUpRight size={18}/></button></div>)}</div>
- </div>)}
- <div className="seo-scope-close"><p>Не уверены, с чего начать? Пришлите сайт и опишите проблему — помогу определить первый шаг.</p><button className="vn-link" onClick={()=>open({kind:'contact',value:'SEO: определить приоритеты для сайта'})}>Определить приоритеты<ArrowUpRight size={18}/></button></div>
- </section>
+        <section className="vn-section seo-problems">
+          <div className="editorial-heading">
+            <h2>С чего начать?</h2>
+          </div>
+          <div className="problem-layout">
+            <div className="problem-picker" role="group" aria-label="Исходная ситуация">
+              {problems.map(({ name }, index) => (
+                <button key={name} aria-pressed={problem === index} aria-controls="seo-problem-response" onClick={() => setProblem(index)}>
+                  {name}<ArrowRight size={18} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <div className="problem-response" id="seo-problem-response" aria-live="polite">
+              <h3>{currentProblem.action}</h3>
+              <p>{currentProblem.description}</p>
+              <button className="vn-link" onClick={() => open({ kind: 'contact', value: `SEO: ${currentProblem.name}` })}>
+                Разобрать мою ситуацию<ArrowUpRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </section>
 
- <section className="seo-formats"><h2>Можно начать<br/><span>с малого.</span></h2><div className="format-table">{[['Разовая задача','Аудит, техническая проверка или дооптимизация выбранных страниц.','Конкретный объём и понятный результат.'],['Работа по этапам','Исследование, структура, содержание и внедрение в согласованной последовательности.','Приоритеты, согласование и проверка каждого этапа.'],['Сопровождение','Наблюдение за позициями и визитами, доработки и развитие сайта.','План дальнейших изменений и отчёт по выполненной работе.']].map(([name,copy,out])=><div key={name}><h3>{name}</h3><p>{copy}</p><span>{out}</span></div>)}</div><p className="vn-fine">Состав, стоимость и условия оплаты согласую после оценки сайта. Фиксированных пакетов и обещаний ТОП здесь нет.</p></section>
+        <section className="vn-section seo-evidence" id="seo-results">
+          <div className="editorial-heading">
+            <h2>Результат <span>в поиске</span></h2>
+            <Link className="vn-link" to="/cases/?filter=seo">Другие SEO-кейсы<ArrowUpRight size={18} aria-hidden="true" /></Link>
+          </div>
+          <SearchResultStory open={open} />
+          <p className="seo-evidence-note">Позиции показывают место сайта в выдаче, визиты — переходы из поиска. Заявки и продажи измеряются отдельно.</p>
+        </section>
+      </div>
 
- <div className="seo-ownership"><Check size={22} aria-hidden="true"/><p>Материалы и доступы остаются у вас. Инструменты аналитики по возможности подключаю на аккаунты клиента. Работу и приоритеты обсуждаете напрямую со мной.</p></div>
+      <section className="seo-workflow paper-surface">
+        <div className="container">
+          <div className="editorial-heading">
+            <h2>Как проходит <span>SEO-работа</span></h2>
+          </div>
+          <ol className="workflow-track">
+            {workflow.map(([name], index) => (
+              <li key={name}>
+                <button aria-pressed={stage === index} aria-controls="seo-workflow-output" onClick={() => setStage(index)}>
+                  <span aria-hidden="true">{index + 1}</span><strong>{name}</strong>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="workflow-output" id="seo-workflow-output" aria-live="polite">
+            <h3>{workflow[stage][1]}</h3>
+            <p>{workflow[stage][2]}</p>
+          </div>
+        </div>
+      </section>
 
- <section className="seo-working-tools"><h2>Не догадки.<br/><span>Проверка и наблюдение.</span></h2><div>{seo.tools.map(t=><span key={t}>{t}</span>)}</div></section><section className="vn-section faq-section"><h2>До начала работы</h2><div className="vn-faq">{faq.map(([q,a])=><details key={q}><summary>{q}<Plus size={20}/></summary><p>{a}</p></details>)}</div></section><ContextCTA open={open} title="Посмотрим на ваш сайт?" context={seo.name} copy="Пришлите ссылку и расскажите, что сейчас не устраивает. Начнём с исходной ситуации."/></div></article>;
+      <div className="container">
+        <section className="vn-section seo-scope">
+          <div className="editorial-heading">
+            <h2>Задачи по SEO</h2>
+            <p>16 задач. Можно выбрать одну или связать несколько.</p>
+          </div>
+          <div className="seo-group-picker" role="group" aria-label="Направления SEO-работ">
+            {groups.map(({ name, tasks }, index) => (
+              <button key={name} aria-pressed={group === index} aria-controls={`seo-group-${index}`} onClick={() => {
+                if (group === index) return;
+                setGroup(index);
+                setSelected(tasks[0].id);
+              }}>
+                <span>{name}</span>
+                <small>{tasks.length} {tasks.length === 5 ? 'задач' : 'задачи'}</small>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          {groups.map(({ name, tasks }, index) => (
+            <div key={name} id={`seo-group-${index}`} className="seo-group-panel" hidden={group !== index}>
+              <div className="seo-task-picker" role="group" aria-label={`Задачи: ${name}`}>
+                {tasks.map(task => (
+                  <button key={task.id} aria-pressed={selected === task.id} aria-controls={`seo-task-${task.id}`} onClick={() => setSelected(task.id)}>
+                    {task.name}<ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+              <div className="seo-task-output" aria-live="polite">
+                {tasks.map(task => (
+                  <div key={task.id} id={`seo-task-${task.id}`} hidden={selected !== task.id}>
+                    <h3>{task.name}</h3>
+                    <p className="seo-task-description">{task.shortDescription}</p>
+                    <p className="seo-task-conditions">{task.capabilities[1]}</p>
+                    <button className="vn-link" onClick={() => open({ kind: 'contact', value: task.name })}>
+                      Обсудить эту задачу<ArrowUpRight size={18} aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button className="vn-link seo-scope-priorities" onClick={() => open({ kind: 'contact', value: 'SEO: определить приоритеты для сайта' })}>
+            Обсудить приоритеты<ArrowUpRight size={18} aria-hidden="true" />
+          </button>
+        </section>
+
+        <section className="vn-section seo-terms">
+          <h2>Форматы и условия <span>работы</span></h2>
+          <div className="seo-terms-layout">
+            <div>
+              <dl className="seo-format-list">
+                {formats.map(([name, description]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{description}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="seo-terms-note">Состав работ, стоимость и оплату согласуем после оценки сайта.</p>
+              <div className="seo-ownership">
+                <Check size={20} aria-hidden="true" />
+                <p>Материалы и доступы остаются у вас. По возможности подключаю аналитику на ваши аккаунты. Работу обсуждаем напрямую.</p>
+              </div>
+            </div>
+            <div className="vn-faq">
+              <h3>Частые вопросы</h3>
+              {faq.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>{question}<Plus size={20} aria-hidden="true" /></summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+              <details>
+                <summary>Какие инструменты использую?<Plus size={20} aria-hidden="true" /></summary>
+                <ul className="seo-tools-list">{seo.tools.map(tool => <li key={tool}>{tool}</li>)}</ul>
+              </details>
+            </div>
+          </div>
+        </section>
+        <ContextCTA open={open} title="Посмотрим на ваш сайт?" context={seo.name} copy="Пришлите адрес сайта и опишите задачу. Помогу определить, с чего начать." />
+      </div>
+    </article>
+  );
 }
-function ArrowDownIcon(){return <ArrowRight size={18} className="arrow-down"/>;}
