@@ -1,0 +1,63 @@
+/* Targeted refinements within the existing graphite and paper palette. */
+.signature-aside p{font-size:14px}
+.signature-aside strong{font-weight:500}
+.signature-light{background:radial-gradient(ellipse at 61% 45%,#c4c9cb1a,transparent 64%),radial-gradient(ellipse at 72% 55%,#a06a4e1a,transparent 63%);filter:none}
+.signature-structure .signature-light{background:radial-gradient(ellipse at 62% 48%,#a8b1bb21,transparent 61%)}
+.signature-search .signature-light{background:radial-gradient(ellipse at 61% 45%,#bc846427,transparent 63%)}
+.signature-hero:has(.motion-toggle[aria-pressed=true]) .signature-light{animation-play-state:paused}
+.signature-object .scene-annotations span{background:#17181a;border-color:#906650;color:var(--text);font-size:12px;animation:annotation-in .42s var(--vn-out) both}
+.signature-object .scene-annotations span:nth-child(2){animation-delay:.07s}
+.signature-object .scene-annotations span:nth-child(3){animation-delay:.14s}
+@keyframes annotation-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.portfolio-works{margin-top:64px;padding:clamp(28px,5vw,66px);border-radius:24px;color:var(--vn-ink)}
+.portfolio-works .editorial-heading h2 span,.portfolio-works .editorial-heading p{color:#53594e}
+.works-list{border-top:1px solid var(--vn-light-line)}
+.work-entry{display:grid;grid-template-columns:minmax(140px, min(24%,280px)) minmax(0,1fr) auto;gap:clamp(18px,3vw,38px);align-items:center;padding:22px 0;border-bottom:1px solid var(--vn-light-line);scroll-margin-top:36px}
+.work-thumbnail{position:relative;display:block;border:1px solid var(--vn-light-line);border-radius:8px;padding:0;min-width:0;width:100%;background:#d6d8d1;transition:border-color .2s}
+.work-thumbnail:hover{border-color:var(--vn-copper-ink)}
+.work-thumbnail img{width:100%;aspect-ratio:1.92;object-fit:contain;object-position:center;border-radius:7px}
+.work-thumbnail>svg{position:absolute;bottom:8px;right:8px;background:var(--vn-paper);color:var(--vn-ink);padding:6px;width:30px;height:30px;border-radius:50%}
+.work-summary h3{font-size:clamp(20px,2.6vw,32px);overflow-wrap:anywhere}
+.work-summary p{margin-top:7px;font-size:15px;color:#373c34}
+.work-summary .work-scope,.work-status{font-size:13px;color:#53594e}
+.work-status{align-self:start;padding-top:8px;white-space:nowrap}
+.north-polish .north-hero-result{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:7%;padding:clamp(24px,4vw,52px)}
+.north-traffic h2{font-size:clamp(19px,2vw,27px);line-height:1.2}
+.north-endpoints{display:flex;align-items:center;gap:clamp(9px,2.3vw,32px);margin:22px 0}
+.north-endpoints b{font-size:clamp(34px,5.9vw,82px);line-height:1;letter-spacing:-.04em;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.north-endpoints span{display:block;font-size:14px;color:#53594e;margin-top:10px}
+.north-endpoints>div:first-child b{color:#585d54}
+.north-endpoints>svg{color:var(--vn-copper-ink)}
+.north-traffic-source{display:flex;gap:8px 16px;align-items:baseline;flex-wrap:wrap}
+.north-traffic-source strong{font-size:15px;font-weight:600;color:var(--vn-copper-ink)}
+.north-traffic-source span,.north-brief dt{font-size:13px;color:#53594e}
+.north-brief{border-left:1px solid var(--vn-light-line);padding-left:25px}
+.north-brief dl{margin:0}
+.north-brief dl>div+div{margin-top:20px}
+.north-brief dd{margin:4px 0 0;font-size:20px;line-height:1.4}
+.north-brief dd span{display:block;font-size:15px}
+.north-brief .vn-link{color:var(--vn-ink);margin-top:10px;font-size:13px}
+.north-brief .vn-link svg{color:var(--vn-copper-ink)}
+.north-polish .north-actions{padding-top:clamp(46px,6vw,90px);scroll-margin-top:20px}
+@media(max-width:700px){
+ .signature-aside p{font-size:12px}
+ .signature-object .scene-annotations span{font-size:10px;padding:7px 9px}
+ .portfolio-works{margin-top:42px;padding:24px 18px;border-radius:16px}
+ .work-entry{grid-template-columns:minmax(88px,.85fr) minmax(0,1fr);gap:7px 14px;padding:18px 0}
+ .work-thumbnail{align-self:start;grid-row:1/3;min-height:44px}
+ .work-thumbnail>svg{width:23px;height:23px;padding:4px;bottom:4px;right:4px}
+ .work-summary p{font-size:13px}.work-summary .work-scope,.work-status{font-size:12px}
+ .work-status{padding:0;grid-column:2}
+ .north-endpoints{margin:18px 0;justify-content:space-between}
+ .north-endpoints b{font-size:clamp(32px,10vw,49px)}
+ .north-endpoints span{font-size:12px;margin-top:7px}
+ .north-endpoints>svg{width:19px}
+ .north-brief{border:0;border-top:1px solid var(--vn-light-line);padding:16px 0 0;margin-top:18px}
+ .north-brief dl{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .north-brief dl>div+div{margin-top:0}
+ .north-brief dd{font-size:15px}
+ .north-brief dd span{font-size:13px}
+ .north-brief dt,.north-traffic-source span{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.signature-object .scene-annotations span{animation:none}}
+.signature-hero:has(.motion-toggle:disabled) .signature-light{animation-play-state:paused}
